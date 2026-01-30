@@ -1,0 +1,47 @@
+Dokumentasi Website: Sistem Pembagian Kelas
+Instansi: SMPN 2 Tangerang Selatan
+Teknologi: PHP Native, MySQLi, Bootstrap/CSS Custom, FontAwesome.
+
+untuk login lgsg ke link
+
+loclahost/smart/login.php
+
+usename : ADMIN
+Password : password
+
+
+
+//1. Arsitektur Sistem
+Website ini menggunakan pola Single Entry Point pada dashboard.php. Artinya, semua menu (Data Guru, Siswa, 
+Penilaian) dipanggil melalui parameter ?page= agar navigasi tetap berada dalam satu bingkai dashboard yang 
+konsisten.
+
+//2. Fitur Keamanan (Security)
+Keamanan adalah prioritas utama dalam pengembangan sistem ini:
+-Enkripsi Password: Menggunakan algoritma BCRYPT via fungsi password_hash(). Password tidak disimpan dalam bentuk teks biasa, sehingga aman dari pencurian data.
+-Session Management: Menggunakan session_start() untuk menjaga status login. User yang belum login otomatis diarahkan kembali ke login.php.
+-SQL Injection Prevention: Semua input dari user dibersihkan menggunakan mysqli_real_escape_string() sebelum diproses ke database.
+
+//3. Modul Manajemen Pengguna (User)
+Sistem memiliki dua level akses (Role):
+-Admin: Memiliki akses penuh (Manajemen Guru, Siswa, Kriteria, dan Hasil Akhir).
+-Guru: Hanya dapat menginput nilai untuk Mata Pelajaran (Mapel) yang diampu.
+
+//4. Modul Penilaian & SMART
+Sistem ini menggunakan logika filter yang fleksibel untuk mempermudah guru menangani banyak data:
+-Filter Kelas: Menggunakan parameter GET (?page=penilaian&filter_kelas=8-1). Jika filter kosong, sistem menampilkan seluruh data siswa.
+-Input Massal: Guru dapat mengisi nilai untuk banyak siswa sekaligus dalam satu tombol "Simpan".
+-Logika SMART: Skor akhir dihitung secara otomatis dengan rumus: Skor = E(Nilai x Bobot)
+-Update Otomatis: Menggunakan perintah ON DUPLICATE KEY UPDATE agar tidak terjadi duplikasi data saat guru memperbaiki nilai yang sudah ada.
+
+//5. Struktur Tabel Database Utama
+-user: Menyimpan data akun (id, username, password, role, mapel).
+-siswa: Menyimpan data profil siswa (id_siswa, nama_siswa, kelas).
+-kriteria: Master data untuk mapel dan bobot penilaian.
+-penilaian: Header penilaian (id_penilaian, nama_siswa, skor_smart, tanggal).
+-penilaian_detail: Detail nilai per kriteria.
+
+//6. Panduan Pemeliharaan (Maintenance)
+-Backup: Lakukan ekspor database secara rutin melalui phpMyAdmin.
+-Kapasitas Kolom: Kolom password pada tabel user wajib bertipe VARCHAR(255)
+-Tambah Mapel: Cukup tambahkan data di menu Kriteria, maka otomatis akan muncul di pilihan pendaftaran guru dan form penilaian.
